@@ -2008,6 +2008,7 @@
     .co-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;}
     .co-bezel{width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;background:radial-gradient(circle at 38% 28%,#777,#2b2b2b 55%,#080808 100%);box-shadow:0 8px 30px #000,inset 0 0 0 2px #999,inset 0 0 18px #000;display:flex;align-items:center;justify-content:center;}
     .co-face{width:88%;height:88%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#f8f8f8,#c9c9c9 60%,#8f8f8f 100%);box-shadow:inset 0 0 12px rgba(0,0,0,.55);position:relative;overflow:hidden;transform:rotate(0deg);}
+    .co-art{display:block;width:100%;height:100%;object-fit:cover;}
     .co-face::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 6px rgba(255,255,255,.22);}
     .co-ticks{position:absolute;inset:0;}
     .co-tick{position:absolute;left:50%;top:6%;width:2px;height:12px;background:#555;transform-origin:50% 350%;}
@@ -4645,13 +4646,8 @@
       <div class="co-note" id="coNote">MAGNETIC NORTH</div>
       <div class="co-bezel">
         <div class="co-face" id="coFace">
-          <div class="co-ticks" id="coTicks"></div>
-          <div class="co-card n" style="left:50%;top:14%;">N</div>
-          <div class="co-card" style="left:86%;top:50%;">E</div>
-          <div class="co-card" style="left:50%;top:86%;">S</div>
-          <div class="co-card" style="left:14%;top:50%;">W</div>
-          <div class="co-needle"><i class="n"></i><i class="s"></i></div>
-          <div class="co-center"></div>
+          <div class="co-ticks" id="coTicks" hidden></div>
+          <img class="co-art" src="./assets/160.webp" alt="">
         </div>
       </div>
       <div class="co-heading" id="coHeading">0° N</div>
@@ -5006,7 +5002,6 @@
         const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
         function paint() {
           const displayed = (heading + (trueMode ? 11 : 0) + 360) % 360;
-          face.style.transform = 'rotate(' + (-displayed) + 'deg)';
           $('coHeading').textContent = Math.round(displayed) + '° ' + dirs[Math.round(displayed / 22.5) % 16];
           $('coNote').textContent = trueMode ? 'TRUE NORTH' : 'MAGNETIC NORTH';
         }
