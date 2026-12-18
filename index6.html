@@ -3559,6 +3559,7 @@
       const prev = document.getElementById('phPrev');
       const next = document.getElementById('phNext');
       const stage = document.getElementById('phStage');
+      const videoEl = document.getElementById('phVideo');
       const videoControls = document.getElementById('phVideoControls');
       const phPlay = document.getElementById('phPlay');
       const phSeek = document.getElementById('phSeek');
@@ -3665,7 +3666,6 @@
         'gallery/ximi-jumpscare.gif.mp4'
       ];
 
-      const videoEl = document.getElementById('phVideo');
       let index = 0;
 
       function isVideo(src){ return /\.(mp4|mov|webm|m4v)$/i.test(src); }
