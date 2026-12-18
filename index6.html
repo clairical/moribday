@@ -1640,6 +1640,23 @@
       background:linear-gradient(to bottom,#2d2d2d,#111); color:#ddd; font-size:12px;
       border-top:1px solid #000;
     }
+    .svg-library{position:absolute;width:0;height:0;overflow:hidden;}
+    .ph-video-controls{
+      flex:0 0 40px; display:flex; align-items:center; gap:6px; padding:5px 10px;
+      background:linear-gradient(#4b4b4b,#232323); color:#eee; border-top:1px solid #555;
+    }
+    .ph-video-controls[hidden]{display:none;}
+    .ph-video-controls button{
+      flex:0 0 28px; display:grid; place-items:center; width:28px; height:28px; padding:0;
+      background:transparent; color:inherit; border:0; border-radius:4px; cursor:pointer;
+    }
+    .ph-video-controls button:hover,.ph-video-controls button:focus-visible{background:rgba(255,255,255,.14);}
+    .ph-video-controls button svg{width:17px;height:17px;fill:currentColor;}
+    .ph-video-controls span{min-width:36px;color:#ddd;font:11px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:center;}
+    .ph-video-controls input{min-width:24px;accent-color:#ddd;}
+    #phSeek{flex:1;}
+    #phVolume{flex:0 0 64px;}
+    @media (max-width: 700px){ .ph-video-controls{gap:3px;padding:5px 4px;} .ph-video-controls span{min-width:32px;} #phVolume{display:none;} }
 
     /* Maps app */
     #mapsOverlay{
@@ -2090,6 +2107,15 @@
   </style>
 </head>
 <body>
+
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ph-icon-volume" viewBox="0 0 24 20"><path d="M2 7h5l6-5v16l-6-5H2z"/><path d="M17 6c2 2 2 6 0 8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="ph-icon-play" viewBox="0 0 20 20"><path d="m5 3 12 7-12 7z"/></symbol>
+    <symbol id="ph-icon-pause" viewBox="0 0 20 20"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></symbol>
+    <symbol id="ph-icon-rewind" viewBox="0 0 24 20"><path d="m11 3-9 7 9 7zm12 0-9 7 9 7z"/></symbol>
+    <symbol id="ph-icon-forward" viewBox="0 0 24 20"><path d="m2 3 9 7-9 7zm11 0 9 7-9 7z"/></symbol>
+    <symbol id="ph-icon-fullscreen" viewBox="0 0 20 20"><path d="M3 8V3h5v2H5v3zm9-5h5v5h-2V5h-3zM3 12h2v3h3v2H3zm12 0h2v5h-5v-2h3z"/></symbol>
+  </svg>
 
   <!-- Fake boot screen -->
   <div id="bootScreen" aria-hidden="true">
@@ -2721,9 +2747,20 @@
         <button class="ph-nav prev" id="phPrev" type="button" aria-label="Previous">&#8249;</button>
         <div class="ph-slide" id="phSlide">
           <img id="phImage" src="" alt="Photo">
-          <video id="phVideo" controls playsinline style="display:none;max-width:100%;max-height:100%;width:auto;height:auto;background:#000;"></video>
+          <video id="phVideo" playsinline style="display:none;max-width:100%;max-height:100%;width:auto;height:auto;background:#000;"></video>
         </div>
         <button class="ph-nav next" id="phNext" type="button" aria-label="Next">&#8250;</button>
+      </div>
+      <div class="ph-video-controls" id="phVideoControls" hidden>
+        <button id="phRewind" type="button" aria-label="Back 10 seconds"><svg><use href="#ph-icon-rewind"/></svg></button>
+        <button id="phPlay" type="button" aria-label="Play or pause"><svg><use href="#ph-icon-play"/></svg></button>
+        <button id="phForward" type="button" aria-label="Forward 10 seconds"><svg><use href="#ph-icon-forward"/></svg></button>
+        <span id="phCurrent">0:00</span>
+        <input id="phSeek" type="range" min="0" max="1000" value="0" aria-label="Playback position">
+        <span id="phDuration">0:00</span>
+        <button id="phMute" type="button" aria-label="Mute or unmute"><svg><use href="#ph-icon-volume"/></svg></button>
+        <input id="phVolume" type="range" min="0" max="1" step="0.05" value="0.65" aria-label="Volume">
+        <button id="phFullscreen" type="button" aria-label="Enter fullscreen"><svg><use href="#ph-icon-fullscreen"/></svg></button>
       </div>
       <div class="ph-caption" id="phCaption"></div>
     </div>
@@ -3522,6 +3559,68 @@
       const prev = document.getElementById('phPrev');
       const next = document.getElementById('phNext');
       const stage = document.getElementById('phStage');
+      const videoControls = document.getElementById('phVideoControls');
+      const phPlay = document.getElementById('phPlay');
+      const phSeek = document.getElementById('phSeek');
+      const phVolume = document.getElementById('phVolume');
+      const phCurrent = document.getElementById('phCurrent');
+      const phDuration = document.getElementById('phDuration');
+      const phMute = document.getElementById('phMute');
+
+      // QuickTime-style player (ported from index7) for videos in the gallery.
+      videoEl.volume = Number(phVolume.value);
+      function fitPhVideo(){
+        const availW = Math.max(120, stage.clientWidth - 120);
+        const availH = Math.max(120, stage.clientHeight - 20);
+        const aspect = videoEl.videoWidth && videoEl.videoHeight ? videoEl.videoWidth / videoEl.videoHeight : 16 / 9;
+        const width = Math.min(availW, availH * aspect);
+        videoEl.style.width = Math.round(width) + 'px';
+        videoEl.style.height = Math.round(width / aspect) + 'px';
+      }
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => { if (videoEl.style.display !== 'none') fitPhVideo(); }).observe(stage);
+      }
+      function phVideoTime(seconds){
+        if (!Number.isFinite(seconds)) return '0:00';
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return m + ':' + String(s).padStart(2, '0');
+      }
+      function updatePhControls(){
+        phPlay.querySelector('use').setAttribute('href', videoEl.paused ? '#ph-icon-play' : '#ph-icon-pause');
+        phCurrent.textContent = phVideoTime(videoEl.currentTime);
+        phDuration.textContent = phVideoTime(videoEl.duration);
+        phSeek.value = Number.isFinite(videoEl.duration) && videoEl.duration
+          ? Math.round(videoEl.currentTime / videoEl.duration * 1000) : 0;
+        phMute.style.opacity = videoEl.muted || videoEl.volume === 0 ? 0.45 : 1;
+      }
+      function togglePhPlayback(){
+        if (videoEl.paused) videoEl.play().catch(function(){});
+        else videoEl.pause();
+      }
+      phPlay.addEventListener('click', togglePhPlayback);
+      videoEl.addEventListener('click', togglePhPlayback);
+      ['play','pause','timeupdate','loadedmetadata','volumechange'].forEach(function(ev){
+        videoEl.addEventListener(ev, updatePhControls);
+      });
+      document.getElementById('phRewind').addEventListener('click', function(){
+        videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+      });
+      document.getElementById('phForward').addEventListener('click', function(){
+        videoEl.currentTime = Math.min(videoEl.duration || 0, videoEl.currentTime + 10);
+      });
+      phSeek.addEventListener('input', function(){
+        if (Number.isFinite(videoEl.duration)) videoEl.currentTime = Number(phSeek.value) / 1000 * videoEl.duration;
+      });
+      phVolume.addEventListener('input', function(){
+        videoEl.volume = Number(phVolume.value);
+        videoEl.muted = videoEl.volume === 0;
+      });
+      phMute.addEventListener('click', function(){ videoEl.muted = !videoEl.muted; });
+      document.getElementById('phFullscreen').addEventListener('click', function(){
+        if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+        else viewer.requestFullscreen().catch(function(){});
+      });
 
       const photos = [
         'gallery/HXePueibUAAd5c9.jpg',
@@ -3616,8 +3715,12 @@
           videoEl.style.display = 'block';
           videoEl.src = url;
           videoEl.load();
+          videoControls.hidden = false;
+          fitPhVideo();
+          updatePhControls();
         } else {
           videoEl.style.display = 'none';
+          videoControls.hidden = true;
           videoEl.removeAttribute('src');
           videoEl.load();
           img.style.display = 'block';
@@ -3634,6 +3737,7 @@
       }
       function closeViewer(){
         try { videoEl.pause(); } catch(e) {}
+        videoControls.hidden = true;
         viewer.classList.remove('open');
       }
 
@@ -3668,6 +3772,7 @@
       // keyboard
       window.addEventListener('keydown', function(e){
         if (!overlay.classList.contains('open') || !viewer.classList.contains('open')) return;
+        if (e.target && e.target.tagName === 'INPUT') return;
         if (e.key === 'ArrowLeft') showPhoto(index - 1);
         if (e.key === 'ArrowRight') showPhoto(index + 1);
         if (e.key === 'Escape') closeViewer();
