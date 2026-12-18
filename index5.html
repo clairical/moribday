@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>smasnug</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #0F0F0F;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #pic {
+      height: 80vh;
+      width: auto;
+      max-width: 95vw;
+      display: block;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    #fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <img id="pic" src="./smasnug.jpg" alt="smasnug" draggable="false" />
+    <canvas id="fx"></canvas>
+  </div>
+  <audio id="sfx" src="./samsung.mp3" preload="auto"></audio>
+
+  <script>
+    (function () {
+      const wrap = document.getElementById('wrap');
+      const img = document.getElementById('pic');
+      const canvas = document.getElementById('fx');
+      const ctx = canvas.getContext('2d');
+
+      // Prevent native drag/select
+      wrap.addEventListener('dragstart', e => e.preventDefault());
+      img.addEventListener('dragstart', e => e.preventDefault());
+      window.addEventListener('selectstart', e => { if (pressing) e.preventDefault(); });
+
+      function resize() {
+        const r = wrap.getBoundingClientRect();
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+        canvas.style.width = r.width + 'px';
+        canvas.style.height = r.height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (img.complete) resize();
+      else img.addEventListener('load', resize);
+      window.addEventListener('resize', resize);
+
+      let pressing = false;
+      let pointerId = null;
+      let pos = { x: 0, y: 0 };
+      let lastSpawn = 0;
+      const ripples = []; // {x,y,r,alpha,life,maxR,ring}
+      const sparks = [];  // small particles
+
+      function localPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      function spawnRipple(x, y, big) {
+        ripples.push({
+          x, y,
+          r: big ? 10 : 6,
+          maxR: big ? 140 : 90 + Math.random() * 40,
+          alpha: big ? 0.55 : 0.35,
+          life: 0,
+          maxLife: big ? 900 : 700 + Math.random() * 250,
+          lineWidth: big ? 2.5 : 1.8
+        });
+      }
+
+      function spawnSpark(x, y) {
+        for (let i = 0; i < 2; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 10 + Math.random() * 30;
+          sparks.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            r: 1.5 + Math.random() * 2.5,
+            alpha: 0.35 + Math.random() * 0.25,
+            life: 0,
+            maxLife: 500 + Math.random() * 300
+          });
+        }
+      }
+
+      const sfx = document.getElementById('sfx');
+      function playSfx() {
+        if (!sfx) return;
+        sfx.currentTime = 0;
+        const p = sfx.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        pressing = true;
+        pointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        pos = localPos(e);
+        lastSpawn = 0;
+        spawnRipple(pos.x, pos.y, true);
+        spawnRipple(pos.x, pos.y, false);
+        spawnSpark(pos.x, pos.y);
+        playSfx();
+        e.preventDefault();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pressing || e.pointerId !== pointerId) return;
+        pos = localPos(e);
+        const now = performance.now();
+        if (now - lastSpawn > 45) {
+          spawnRipple(pos.x, pos.y, false);
+          if (Math.random() > 0.4) spawnSpark(pos.x, pos.y);
+          lastSpawn = now;
+        }
+      });
+
+      let unlockCount = 0;
+      function endPress(e) {
+        if (e.pointerId !== pointerId) return;
+        pressing = false;
+        pointerId = null;
+        // final ripple
+        spawnRipple(pos.x, pos.y, true);
+        unlockCount++;
+        if (unlockCount >= 12) {
+          window.location.href = './index6.html';
+        }
+      }
+      canvas.addEventListener('pointerup', endPress);
+      canvas.addEventListener('pointercancel', endPress);
+      canvas.addEventListener('pointerleave', (e) => { if (pressing) endPress(e); });
+
+      let lastTime = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min(now - lastTime, 40);
+        lastTime = now;
+
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Active touch glow (follows cursor while pressed) - TouchWiz-like water glow
+        if (pressing) {
+          // outer soft glow
+          const g = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 110);
+          g.addColorStop(0, 'rgba(140, 220, 255, 0.28)');
+          g.addColorStop(0.25, 'rgba(120, 200, 255, 0.18)');
+          g.addColorStop(0.55, 'rgba(90, 170, 255, 0.08)');
+          g.addColorStop(1, 'rgba(90, 170, 255, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 110, 0, Math.PI * 2);
+          ctx.fill();
+
+          // inner bright core
+          const g2 = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 38);
+          g2.addColorStop(0, 'rgba(220, 245, 255, 0.45)');
+          g2.addColorStop(0.4, 'rgba(160, 220, 255, 0.20)');
+          g2.addColorStop(1, 'rgba(160, 220, 255, 0)');
+          ctx.fillStyle = g2;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.life += dt;
+          const t = rp.life / rp.maxLife;
+          if (t >= 1) { ripples.splice(i, 1); continue; }
+          const ease = 1 - Math.pow(1 - t, 2);
+          rp.r = 8 + (rp.maxR - 8) * ease;
+          const a = rp.alpha * (1 - t);
+
+          // ring
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(170, 225, 255, ${a.toFixed(3)})`;
+          ctx.lineWidth = rp.lineWidth;
+          ctx.stroke();
+
+          // faint fill
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(120, 200, 255, ${(a * 0.12).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        // Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.life += dt;
+          const t = sp.life / sp.maxLife;
+          if (t >= 1) { sparks.splice(i, 1); continue; }
+          sp.x += sp.vx * (dt / 1000);
+          sp.y += sp.vy * (dt / 1000);
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          const a = sp.alpha * (1 - t);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(210, 240, 255, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        // Subtle edge highlight while pressed (screen-like)
+        if (pressing) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(150, 220, 255, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(1, 1, w - 2, h - 2);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

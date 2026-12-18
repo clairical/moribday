@@ -1,0 +1,144 @@
+:root {
+    /* space around every tile inside the board */
+    --space: 7px;
+    /* board size: leaves room for the title, score and message line */
+    --grid: min(75vh, 92vw);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 2vh 2.5vw;
+    background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Clear Sans", Helvetica, serif;
+}
+
+p, h2 {
+    margin: 0;
+}
+
+.container {
+    /* everything (title, score, message, board) shares one width */
+    width: var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* MOKA glyphs stretch edge-to-edge; score butts straight up against the A */
+.info {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    width: 100%;
+}
+
+h1 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    line-height: 0; /* kill the inline descender gap under the SVG */
+}
+
+h1 svg {
+    display: block;
+    width: 100%;
+    height: clamp(32px, 9vh, 80px);
+}
+
+h1 text {
+    font-family: "Clear Sans", Helvetica, serif;
+    font-weight: bold;
+    font-size: 100px;   /* user units, scaled by the viewBox */
+    fill: #000;
+}
+
+/* number only — same SVG stretch treatment as MOKA */
+.score-container {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-end;
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+#score {
+    display: block;
+    width: auto;                       /* derived from the per-digit viewBox width */
+    height: clamp(32px, 9vh, 80px);
+    fill: #000;
+    font-family: "Clear Sans", Helvetica, serif;
+    font-weight: bold;
+    font-size: 100px;
+}
+
+#result {
+    color: #777777;
+    font-size: clamp(12px, 1.8vh, 16px);
+    /* keeps the layout from jumping when the win/lose text appears */
+    min-height: 2.6em;
+}
+#result:hover {
+    font-family: serif;
+    font-style: italic;
+}
+
+.grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: calc(var(--space) * 2);
+    padding: var(--space);
+    width: var(--grid);
+    height: var(--grid);
+    border: 7px solid #000;
+    background-color: #fff;
+}
+
+/* tiles (and the sliding copies, which reuse the same background rules) */
+.grid > div {
+    background-color: #fff;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    border-radius: 0;
+    /* numbers are hidden until you hover the tile */
+    color: transparent;
+    font-weight: bold;
+    text-align: center;
+    font-size: calc(var(--grid) * 0.09);
+    line-height: 1.6;
+}
+
+/* hover to reveal the number on a tile */
+.grid > div:hover {
+    color: #fff;
+}
+
+/* the sliding copy of a tile. Keep the duration in sync with SLIDE_MS in the JS */
+.grid .tile-ghost {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    pointer-events: none;
+    transition: left 0.13s ease-in-out, top 0.13s ease-in-out;
+}
+
+/* pop effect for merged and newly spawned tiles */
+.grid > div.pop {
+    animation: pop 0.15s ease-out;
+}
+
+@keyframes pop {
+    0%   { transform: scale(0.8); }
+    50%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}

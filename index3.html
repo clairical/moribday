@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌹 С Днём Рождения! 🌹</title>
+<style>
+  :root {
+    --aqua: #19b5fe;
+    --deep: #0a6fd6;
+    --lime: #8fe03a;
+    --grass: #3fb618;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Frutiger", "Segoe UI", "Myriad Pro", "Lucida Grande", Tahoma, sans-serif;
+    color: #063a6b;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 82% 12%, #fff 0, #fffbd0 4%, rgba(255,255,255,0) 22%),
+      linear-gradient(180deg, #0b7fe0 0%, #29b6f6 32%, #9be7ff 62%, #d9fbff 80%, #c9f58f 100%);
+    background-attachment: fixed;
+  }
+
+  /* ---------- sky furniture ---------- */
+  .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .flare {
+    position: absolute; top: -10vmax; right: -10vmax; width: 60vmax; height: 60vmax;
+    background: conic-gradient(from 0deg, rgba(255,255,255,.35), transparent 8%, rgba(255,255,255,.25) 14%, transparent 22%,
+      rgba(255,255,255,.3) 31%, transparent 40%, rgba(255,255,255,.25) 52%, transparent 60%, rgba(255,255,255,.3) 72%, transparent 82%, rgba(255,255,255,.35));
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(circle, #000 0, transparent 68%);
+            mask: radial-gradient(circle, #000 0, transparent 68%);
+    animation: spin 90s linear infinite;
+  }
+  .cloud {
+    position: absolute; width: 220px; height: 70px; border-radius: 70px;
+    background: linear-gradient(#fff, #e4f6ff);
+    box-shadow: 0 12px 24px rgba(0,80,160,.15);
+    opacity: .92;
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: ""; position: absolute; background: #fff; border-radius: 50%;
+  }
+  .cloud::before { width: 100px; height: 100px; top: -50px; left: 30px; }
+  .cloud::after  { width: 80px;  height: 80px;  top: -34px; left: 110px; }
+  .c1 { top: 9%;  animation-duration: 70s;  animation-delay: -10s; }
+  .c2 { top: 26%; animation-duration: 95s;  animation-delay: -60s; transform: scale(.7); }
+  .c3 { top: 48%; animation-duration: 120s; animation-delay: -30s; transform: scale(.5); opacity: .7; }
+  @keyframes drift { from { left: -260px; } to { left: 110%; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hills { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; z-index: 0; pointer-events: none; }
+  .hills svg { width: 100%; height: 100%; display: block; }
+
+  .bubble {
+    position: absolute; bottom: -140px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 26%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,0) 22%),
+      radial-gradient(circle at 68% 78%, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 30%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 52%, rgba(160,235,255,.55) 78%, rgba(255,255,255,.85) 100%);
+    box-shadow: inset 0 0 14px rgba(255,255,255,.7), 0 0 10px rgba(120,220,255,.35);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translate(0, 0); }
+    50%  { transform: translate(var(--sway), -65vh); }
+    100% { transform: translate(0, -135vh); }
+  }
+  .fall {
+    position: absolute; top: -60px; animation: fall linear infinite; will-change: transform;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.25));
+  }
+  @keyframes fall {
+    to { transform: translate(var(--sway), 115vh) rotate(var(--rot)); }
+  }
+
+  /* ---------- content ---------- */
+  main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 28px 16px 140px; }
+
+  .glass {
+    position: relative;
+    border-radius: 28px;
+    padding: 28px 24px 30px;
+    background: linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.32) 46%, rgba(190,240,255,.38) 100%);
+    border: 1.5px solid rgba(255,255,255,.95);
+    box-shadow:
+      0 24px 50px rgba(0,70,150,.35),
+      inset 0 2px 0 rgba(255,255,255,.95),
+      inset 0 -14px 30px rgba(60,180,255,.25);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+            backdrop-filter: blur(10px) saturate(1.4);
+    text-align: center;
+    overflow: hidden;
+  }
+  .glass::before { /* the big glossy highlight */
+    content: ""; position: absolute; left: 3%; right: 3%; top: 6px; height: 42%;
+    border-radius: 24px 24px 60% 60% / 24px 24px 40px 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .glass > * { position: relative; }
+
+  .glitter {
+    margin: 6px 0 0;
+    font-family: "Monotype Corsiva", "Lobster", "Segoe Script", "Brush Script MT", "Comic Sans MS", cursive;
+    font-size: clamp(42px, 11vw, 86px);
+    line-height: 1.02;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff0080, #ffcc00, #fff, #ff4fd8, #ffe600, #ff0080);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #b0005e;
+    filter: drop-shadow(0 0 6px #fff) drop-shadow(3px 4px 0 rgba(120,0,80,.45));
+    animation: shimmer 3s linear infinite, wobble 2.4s ease-in-out infinite;
+  }
+  @keyframes shimmer { to { background-position: -300% 0; } }
+  @keyframes wobble { 0%,100% { transform: rotate(-2deg) scale(1); } 50% { transform: rotate(2deg) scale(1.04); } }
+
+  .name {
+    margin: 4px 0 8px;
+    font-size: clamp(26px, 6.5vw, 44px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 4px #0058c9, 0 2px 0 #0058c9, 0 0 18px #6ff, 0 0 30px #fff;
+    letter-spacing: .5px;
+  }
+  .row { font-size: clamp(26px, 6vw, 40px); margin: 6px 0; }
+  .row span { display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  .row span:nth-child(2n) { animation-delay: -.5s; }
+  .row span:nth-child(3n) { animation-delay: -1s; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(8deg); } }
+
+  .poem {
+    margin: 14px auto; max-width: 440px;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+    font-size: clamp(18px, 4.4vw, 24px); line-height: 1.5;
+    color: #c2006b;
+    text-shadow: 0 1px 0 #fff, 0 0 10px #fff, 0 0 14px #ffe35c;
+  }
+  .blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+  button {
+    font: inherit; font-weight: 700; font-size: 17px; color: #fff; cursor: pointer;
+    padding: 13px 26px; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.9);
+    text-shadow: 0 1px 2px rgba(0,50,0,.6);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.2) 48%, rgba(255,255,255,0) 50%),
+      linear-gradient(180deg, #a8f04a, #3fb618 55%, #2b9a0c);
+    box-shadow: 0 8px 16px rgba(20,110,0,.4), inset 0 -4px 8px rgba(255,255,255,.35);
+    transition: transform .12s, filter .12s;
+  }
+  button.blue {
+    text-shadow: 0 1px 2px rgba(0,30,90,.6);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.2) 48%, rgba(255,255,255,0) 50%),
+      linear-gradient(180deg, #5fd4ff, #0c8fe8 55%, #0668c9);
+    box-shadow: 0 8px 16px rgba(0,70,160,.4), inset 0 -4px 8px rgba(255,255,255,.35);
+  }
+  button:hover { transform: translateY(-2px) scale(1.04); filter: brightness(1.08); }
+  button:active { transform: translateY(1px) scale(.98); }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+
+  /* ---------- little postcards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 22px; }
+  .card {
+    border-radius: 22px; padding: 18px 14px; text-align: center; min-height: 190px;
+    display: flex; flex-direction: column; justify-content: center; gap: 6px;
+    border: 3px solid #ffd700;
+    box-shadow: 0 12px 26px rgba(0,60,130,.35), inset 0 0 0 2px rgba(255,255,255,.7), inset 0 0 30px rgba(255,255,255,.35);
+    font-family: Georgia, serif; font-weight: 700; font-style: italic; font-size: 18px; line-height: 1.35;
+  }
+  .card .big { font-size: 46px; font-style: normal; }
+  .card:nth-child(1) { background: radial-gradient(circle at 50% 30%, #fff6a8, #ff9ad1 60%, #d81b78); color: #7a003f; text-shadow: 0 0 8px #fff; transform: rotate(-2deg); }
+  .card:nth-child(2) { background: radial-gradient(circle at 50% 30%, #ffffff, #9be7ff 55%, #1285e0); color: #063a8a; text-shadow: 0 0 8px #fff; transform: rotate(1.5deg); }
+  .card:nth-child(3) { background: radial-gradient(circle at 50% 30%, #fffbd0, #b6f26a 55%, #2e9e10); color: #174d00; text-shadow: 0 0 8px #fff; transform: rotate(-1deg); }
+
+  /* ---------- orbs ---------- */
+  .orbs { display: flex; justify-content: center; gap: 18px; margin: 26px 0 0; flex-wrap: wrap; }
+  .orb {
+    width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 34px;
+    background:
+      radial-gradient(ellipse at 50% 16%, rgba(255,255,255,.95) 0 18%, rgba(255,255,255,0) 46%),
+      radial-gradient(circle at 50% 100%, rgba(255,255,255,.5), rgba(255,255,255,0) 50%),
+      var(--c);
+    border: 1.5px solid rgba(255,255,255,.9);
+    box-shadow: 0 10px 18px rgba(0,60,130,.4), inset 0 -8px 14px rgba(0,0,0,.18);
+    animation: bob 3s ease-in-out infinite;
+  }
+  .orb:nth-child(2n) { animation-delay: -1.5s; }
+
+  /* ---------- marquee ---------- */
+  .ticker {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; white-space: nowrap;
+    padding: 9px 0; font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 1px 2px #003e7a;
+    background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.1) 50%, rgba(255,255,255,0) 51%), linear-gradient(180deg, #37c2ff, #0a6fd6);
+    border-top: 1.5px solid rgba(255,255,255,.9);
+  }
+  .ticker div { display: inline-block; padding-left: 100%; animation: tick 28s linear infinite; }
+  @keyframes tick { to { transform: translateX(-100%); } }
+
+  .confetti { position: fixed; z-index: 5; pointer-events: none; font-size: 26px; animation: pop 1.6s ease-out forwards; }
+  @keyframes pop {
+    0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot)); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    .bubble, .fall { display: none; }
+    .ticker div { padding-left: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky" aria-hidden="true">
+  <div class="flare"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+</div>
+
+<div class="hills" aria-hidden="true">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f76a"/><stop offset="1" stop-color="#3fb618"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aec3f"/><stop offset="1" stop-color="#1f8f0a"/></linearGradient>
+    </defs>
+    <path d="M0 190 C200 80 420 110 620 180 S1000 120 1200 170 V300 H0Z" fill="url(#g1)" opacity=".9"/>
+    <path d="M0 250 C250 150 480 230 700 215 S1050 170 1200 235 V300 H0Z" fill="url(#g2)"/>
+    <path d="M0 252 C250 152 480 232 700 217 S1050 172 1200 237" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+  </svg>
+</div>
+
+<main>
+  <section class="glass">
+    <div class="row" aria-hidden="true"><span>🌹</span><span>🕊️</span><span>🌹</span><span>✨</span><span>🌹</span><span>🕊️</span><span>🌹</span></div>
+    <h1 class="glitter">С Днём Рождения!</h1>
+    <p class="name">✨ <span id="name">Дорогая подруга</span> ✨</p>
+    <p class="poem">
+      Пусть в этот день, счастливый самый,<br>
+      Сбываются твои мечты!<br>
+      Здоровья, радости, удачи,<br>
+      Любви, тепла и красоты!
+    </p>
+    <div class="row" aria-hidden="true"><span>🎂</span><span>💐</span><span>🐬</span><span>🦋</span><span>🎈</span><span>🥂</span><span>🐱</span></div>
+    <p class="poem blink" style="font-size:17px">💖 Оставайся всегда такой же красивой и счастливой! 💖</p>
+    <div class="btns">
+      <button id="gift" class="blue">🎁 Открыть подарок</button>
+    </div>
+  </section>
+
+  <section class="cards">
+    <div class="card"><div class="big">☕🌹</div>Доброго утра<br>и чудесного дня рождения!</div>
+    <div class="card"><div class="big">🕊️🌍</div>Мира, добра<br>и чистого неба над головой!</div>
+    <div class="card"><div class="big">🐱💐</div>Отправь эту открытку<br>7 друзьям — и будет счастье!</div>
+  </section>
+
+  <div class="orbs" aria-hidden="true">
+    <div class="orb" style="--c:radial-gradient(circle,#5fd4ff,#0668c9)">🐠</div>
+    <div class="orb" style="--c:radial-gradient(circle,#b6f26a,#2b9a0c)">🍃</div>
+    <div class="orb" style="--c:radial-gradient(circle,#ffe57a,#f08a00)">☀️</div>
+    <div class="orb" style="--c:radial-gradient(circle,#ffa6dc,#d81b78)">🌸</div>
+    <div class="orb" style="--c:radial-gradient(circle,#b9f6ff,#19b5fe)">💧</div>
+  </div>
+</main>
+
+<div class="ticker"><div>
+  🌹 С ДНЁМ РОЖДЕНИЯ! 🌹 Счастья, здоровья, мирного неба! 🕊️ Пусть сбудется всё, что задумано! ✨ Самой прекрасной имениннице! 👑 Обнимаю крепко! 💐 Храни тебя Бог! 🙏 Хорошего настроения и побольше улыбок! 😊 🌹
+</div></div>
+
+<script>
+  // ?name=Имя in the URL swaps the name in
+  const n = new URLSearchParams(location.search).get('name');
+  if (n) {
+    document.getElementById('name').textContent = n;
+    document.title = '🌹 С Днём Рождения, ' + n + '! 🌹';
+  }
+
+  const sky = document.getElementById('sky');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('div');
+    const s = rnd(30, 130);
+    b.className = 'bubble';
+    b.style.cssText = `width:${s}px;height:${s}px;left:${rnd(0, 100)}%;--sway:${rnd(-60, 60)}px;animation-duration:${rnd(12, 28)}s;animation-delay:${-rnd(0, 28)}s`;
+    sky.appendChild(b);
+  }
+  const stuff = ['🌹', '🌸', '✨', '💖', '🌺', '⭐', '🦋'];
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement('div');
+    f.className = 'fall';
+    f.textContent = stuff[i % stuff.length];
+    f.style.cssText = `left:${rnd(0, 100)}%;font-size:${rnd(16, 34)}px;--sway:${rnd(-80, 80)}px;--rot:${rnd(-360, 360)}deg;animation-duration:${rnd(8, 18)}s;animation-delay:${-rnd(0, 18)}s`;
+    sky.appendChild(f);
+  }
+
+  // confetti
+  const bits = ['🎉', '🎊', '🌹', '✨', '💖', '🎈', '🎂', '🕊️', '💐', '⭐'];
+  let giftClicks = 0;
+  const giftThreshold = Math.floor(Math.random() * 6) + 18; // ~18-23 clicks
+  document.getElementById('gift').addEventListener('click', e => {
+    giftClicks++;
+    if (giftClicks >= giftThreshold) {
+      window.location.href = './index4.html';
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      const a = rnd(0, Math.PI * 2), d = rnd(120, 420);
+      c.className = 'confetti';
+      c.textContent = bits[i % bits.length];
+      c.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 120}px;--rot:${rnd(-540, 540)}deg`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 1700);
+    }
+    e.currentTarget.textContent = '🎁 Ещё подарков!';
+  });
+
+</script>
+</body>
+</html>

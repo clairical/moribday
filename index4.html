@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>among</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at center, #ffffff 0%, #d9d9d9 18%, #7a7a7a 45%, #1a1a1a 72%, #000000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #among {
+      height: 25vh;
+      width: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      will-change: height, transform;
+    }
+    #bubble {
+      position: absolute;
+      top: 34%;
+      left: 70%;
+      max-width: min(420px, 38vw);
+      padding: 18px 22px;
+      background: #ffffff;
+      color: #111;
+      border: 4px solid #111;
+      border-radius: 22px;
+      font-size: clamp(18px, 2.4vw, 34px);
+      line-height: 1.2;
+      font-weight: 700;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 250ms ease, transform 250ms ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    /* bubble tail */
+    #bubble::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 55%;
+      width: 0;
+      height: 0;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      border-right: 24px solid #111;
+      transform: translateY(-50%);
+    }
+    #bubble::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 55%;
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-right: 18px solid #fff;
+      transform: translateY(-50%);
+    }
+    @media (max-width: 700px) {
+      #bubble {
+        left: 55%;
+        top: 28%;
+        max-width: 42vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <img id="among" src="./among.png" alt="among" />
+    <div id="bubble">wanna buy some estrogen kid?</div>
+  </div>
+  <audio id="reveal" src="./among-reveal.mp3" preload="auto"></audio>
+
+  <script>
+    (function () {
+      const among = document.getElementById('among');
+      const bubble = document.getElementById('bubble');
+      const audio = document.getElementById('reveal');
+
+      const startVh = 25;
+      const endVh = 120;
+      let started = false;
+      let finished = false;
+
+      function showBubble() {
+        if (finished) return;
+        finished = true;
+        bubble.classList.add('show');
+        setTimeout(function () {
+          window.location.href = './index5.html';
+        }, 14000);
+      }
+
+      function animateGrowth(durationMs) {
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min((now - start) / durationMs, 1);
+          // ease-in-out for drama
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          const vh = startVh + (endVh - startVh) * eased;
+          among.style.height = vh + 'vh';
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            among.style.height = endVh + 'vh';
+            showBubble();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function begin() {
+        if (started) return;
+        started = true;
+
+        const durationMs = (isFinite(audio.duration) && audio.duration > 0)
+          ? audio.duration * 1000
+          : 4000;
+
+        audio.currentTime = 0;
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
+        animateGrowth(durationMs);
+      }
+
+      function tryStart() {
+        if (started) return;
+        // If metadata isn't ready, wait for it
+        if (!(isFinite(audio.duration) && audio.duration > 0)) {
+          audio.addEventListener('loadedmetadata', function once() {
+            audio.removeEventListener('loadedmetadata', once);
+            tryStart();
+          }, { once: true });
+          audio.load();
+          return;
+        }
+
+        // Try autoplay; if blocked, start on first interaction
+        const attempt = audio.play();
+        if (attempt && attempt.then) {
+          attempt.then(() => {
+            // Autoplay allowed: reset and run synced
+            audio.pause();
+            audio.currentTime = 0;
+            begin();
+          }).catch(() => {
+            const onInteract = () => {
+              window.removeEventListener('pointerdown', onInteract);
+              window.removeEventListener('keydown', onInteract);
+              begin();
+            };
+            window.addEventListener('pointerdown', onInteract, { once: true });
+            window.addEventListener('keydown', onInteract, { once: true });
+          });
+        } else {
+          begin();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', tryStart, { once: true });
+      } else {
+        tryStart();
+      }
+    })();
+  </script>
+</body>
+</html>

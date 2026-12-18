@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9b9b9"/></linearGradient>
+    <radialGradient id="mine"><stop stop-color="#666"/><stop offset=".55" stop-color="#222"/><stop offset="1" stop-color="#050505"/></radialGradient>
+  </defs>
+  <rect x="18" y="26" width="220" height="204" rx="12" fill="#8e8e8e" stroke="#555" stroke-width="5"/>
+  <g fill="url(#tile)" stroke="#777" stroke-width="3">
+    <rect x="32" y="40" width="56" height="52"/><rect x="100" y="40" width="56" height="52"/><rect x="168" y="40" width="56" height="52"/>
+    <rect x="32" y="104" width="56" height="52"/><rect x="100" y="104" width="56" height="52"/><rect x="168" y="104" width="56" height="52"/>
+    <rect x="32" y="168" width="56" height="48"/><rect x="100" y="168" width="56" height="48"/><rect x="168" y="168" width="56" height="48"/>
+  </g>
+  <g transform="translate(196 66)">
+    <path d="M0-32V32M-32 0H32M-23-23 23 23M23-23-23 23" stroke="#1c1c1c" stroke-width="7"/>
+    <circle r="25" fill="url(#mine)"/><circle cx="-8" cy="-9" r="5" fill="#fff" opacity=".7"/>
+  </g>
+  <text x="52" y="82" font-family="Helvetica,Arial" font-size="38" fill="#174dca">1</text>
+  <text x="114" y="144" font-family="Helvetica,Arial" font-size="38" fill="#197329">2</text>
+  <path d="M60 184v-34m0 0 28 8-28 9" fill="#e53935" stroke="#333" stroke-width="3"/>
+</svg>

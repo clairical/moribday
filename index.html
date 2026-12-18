@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS in the Pixel</title>
+  <meta name="description" content="bringing">
+  <meta property="og:title" content="estradiol.rocks">
+  <meta property="og:description" content="bringing">
+  <meta property="og:image" content="./Untitled.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:author" content="mori">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="./Untitled.png">
+  <link rel="icon" type="image/jpeg" href="./Untitled.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #121212;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .scene {
+      perspective: 1000px;
+      perspective-origin: center center;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cube-wrapper {
+      cursor: pointer;
+      transform-origin: center center;
+    }
+
+    .cube-container {
+      width: 300px;
+      height: 300px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .cube-wrapper.magnify {
+      animation: magnifyFade 0.6s ease-in-out;
+    }
+
+    @keyframes magnifyFade {
+      0% {
+        opacity: 1;
+      }
+      25% {
+        opacity: 0.7;
+      }
+      50% {
+        opacity: 1;
+      }
+      75% {
+        opacity: 0.7;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
+
+    .cube-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cube-face.front {
+      transform: rotateY(0deg) translateZ(150px);
+    }
+
+    .cube-face.back {
+      transform: rotateY(180deg) translateZ(150px);
+    }
+
+    .cube-face.right {
+      transform: rotateY(90deg) translateZ(150px);
+    }
+
+    .cube-face.left {
+      transform: rotateY(-90deg) translateZ(150px);
+    }
+
+    .cube-face.top {
+      transform: rotateX(90deg) translateZ(150px);
+    }
+
+    .cube-face.bottom {
+      transform: rotateX(-90deg) translateZ(150px);
+    }
+   .notice {
+       position: fixed;
+       top: 0;
+       left: 0;
+       width: 100%;
+       background: #FFFFFF;
+       color: #111;
+       padding: 0.5rem 1rem;
+       text-align: center;
+       margin: 0;
+       z-index: 1000;
+       animation-name: myAnimation;
+       animation-duration: 4s;
+       animation-iteration-count: 1;
+       animation-fill-mode: forwards;
+}
+@keyframes myAnimation {
+  0% {
+    top:0;
+  }
+  95% {
+    top:0;
+  }
+  100% {
+    top: -200px;
+  }
+}
+  </style>
+</head>
+<p class="notice">
+  Try clicking the cube :)
+</p>
+<body>
+  <div class="scene">
+    <div class="cube-wrapper" id="cubeWrapper">
+      <div class="cube-container" id="cube">
+      <div class="cube-face front">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      <div class="cube-face back">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      <div class="cube-face right">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      <div class="cube-face left">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      <div class="cube-face top">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      <div class="cube-face bottom">
+        <img src="./Untitled.png" alt="Bringus">
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cube = document.getElementById('cube');
+    const cubeWrapper = document.getElementById('cubeWrapper');
+    let rotationX = 0;
+    let rotationY = 0;
+    let scale = (Math.random() * 0.1);
+    let scaleTarget = 1;
+    let isMagnifying = false;
+    let clickCount = 0;
+    const clickThreshold = Math.floor(Math.random() * 11) + 10; // 10-20 clicks
+
+    function playRandomMeow() {
+      const randomNum = Math.floor(Math.random() * 3) + 1;
+      const audio = new Audio(`./output${randomNum}.mp3`);
+      audio.play().catch(() => {});
+    }
+
+    cubeWrapper.addEventListener('click', () => {
+      if (isMagnifying) return;
+      clickCount++;
+      if (clickCount >= clickThreshold) {
+        window.location.href = './index2.html';
+        return;
+      }
+      isMagnifying = true;
+      cubeWrapper.classList.add('magnify');
+      playRandomMeow();
+      
+      const startTime = Date.now();
+      const duration = 600;
+      
+      function magnifyAnimate() {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        if (progress < 0.25) {
+          scaleTarget = 1 + (progress / 0.25) * 0.5;
+        } else if (progress < 0.5) {
+          scaleTarget = 1.5 + ((progress - 0.25) / 0.25) * 0.5;
+        } else if (progress < 0.75) {
+          scaleTarget = 2 - ((progress - 0.5) / 0.25) * 0.5;
+        } else {
+          scaleTarget = 1.5 - ((progress - 0.75) / 0.25) * 0.5;
+        }
+        
+        if (progress < 1) {
+          requestAnimationFrame(magnifyAnimate);
+        } else {
+          isMagnifying = false;
+          cubeWrapper.classList.remove('magnify');
+          scaleTarget = 1;
+        }
+      }
+      
+      magnifyAnimate();
+    });
+
+    function animate() {
+      rotationY += 0.5;
+      rotationX += 0.3;
+      scale += (scaleTarget - scale) * 0.1;
+      cube.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+      cubeWrapper.style.transform = `scale(${scale})`;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</html>

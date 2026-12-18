@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>blåhaj</title>
+  <link rel="icon" href="./_app/immutable/assets/favicon.BvsSnHlb.png" />
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F2BAC8;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(180deg, #F2BAC8, #F197AC, #B0A4C3, #58BCEE, #B0A4C3, #F197AC, #F2BAC8);
+      background-size: 100% 400%;
+      animation: sunsetShift 24s ease-in-out infinite;
+    }
+    @keyframes sunsetShift {
+      0%   { background-position: 0% 0%; }
+      50%  { background-position: 0% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+    #c {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      background: transparent;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .credits {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      margin: 16px;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.4;
+      font-size: 16px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .credits a {
+      color: #fff;
+      text-decoration: underline;
+      pointer-events: auto;
+    }
+    .credits a:hover { text-decoration: underline; }
+    .controls {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      margin: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(156, 163, 175, 0.2);
+      color: #fff;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .panel input[type="range"] {
+      width: 140px;
+      accent-color: #27272a;
+    }
+    .icon-btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 8px;
+      background: rgba(156, 163, 175, 0.2);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      line-height: 0;
+    }
+    .icon-btn:hover, .panel:hover { background: rgba(156, 163, 175, 0.28); }
+    .icon { width: 24px; height: 24px; display: block; }
+    #fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      padding: 24px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="c"></canvas>
+    <div id="fallback"></div>
+  </div>
+  <audio id="bgm" src="./blahaj.ogg" autoplay loop preload="auto"></audio>
+
+  <script src="./three.min.js"></script>
+  <script src="./OrbitControls.js"></script>
+  <script src="./GLTFLoader.js"></script>
+  <script src="./blahaj-glb-data.js"></script>
+  <script>
+    (function () {
+      var fallback = document.getElementById('fallback');
+      function showError(msg) {
+        fallback.style.display = 'flex';
+        fallback.textContent = msg;
+      }
+
+      if (typeof THREE === 'undefined') {
+        showError('Three.js failed to load.');
+        return;
+      }
+
+      var canvas = document.getElementById('c');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.setClearColor(0x000000, 0);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0.8, 4.2);
+
+      var controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(0, 0.35, 0);
+      controls.enablePan = false;
+      controls.minDistance = 2.2;
+      controls.maxDistance = 8;
+
+      var hemi = new THREE.HemisphereLight(0xffffff, 0x2a2a2a, 1.1);
+      scene.add(hemi);
+      var dir = new THREE.DirectionalLight(0xffffff, 1.1);
+      dir.position.set(3, 4, 5);
+      scene.add(dir);
+      var back = new THREE.DirectionalLight(0x8fb7ff, 0.5);
+      back.position.set(-4, 2, -4);
+      scene.add(back);
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      var bgm = document.getElementById('bgm');
+      function tryPlayBgm() {
+        if (!bgm) return;
+        if (bgm.paused) bgm.play().catch(function () {});
+      }
+      tryPlayBgm();
+      window.addEventListener('pointerdown', tryPlayBgm);
+      window.addEventListener('keydown', tryPlayBgm);
+      window.addEventListener('touchstart', tryPlayBgm, { passive: true });
+
+      var spinSpeed = 1;
+      var baseScale = 1;
+      var scaleTarget = 1;
+      var scaleCurrent = 1;
+      var animatingPop = false;
+      var clickCount = 0;
+      var clickThreshold = Math.floor(Math.random() * 6) + 28; // ~28-33 clicks
+
+      var raycaster = new THREE.Raycaster();
+      var pointer = new THREE.Vector2();
+
+      function triggerPop() {
+        if (animatingPop) return;
+        animatingPop = true;
+        var start = performance.now();
+        var duration = 500; // ms
+        function step(now) {
+          var t = Math.min((now - start) / duration, 1);
+          // inflate then deflate (sine pulse): 0 -> 1 -> 0
+          var pulse = Math.sin(t * Math.PI);
+          scaleTarget = baseScale + pulse * 1.0; // +1x scale up
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            scaleTarget = baseScale;
+            animatingPop = false;
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      renderer.domElement.addEventListener('click', function (event) {
+        var rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        var hits = raycaster.intersectObjects(root.children, true);
+        if (hits.length > 0) {
+          clickCount++;
+          if (clickCount >= clickThreshold) {
+            window.location.href = './index3.html';
+            return;
+          }
+          triggerPop();
+        }
+      });
+
+      function frameObject(object) {
+        var box = new THREE.Box3().setFromObject(object);
+        var size = new THREE.Vector3();
+        var center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        object.position.sub(center);
+
+        var maxDim = Math.max(size.x, size.y, size.z) || 1;
+        var scale = 2.2 / maxDim;
+        object.scale.setScalar(scale);
+
+        // Re-center after scaling
+        box.setFromObject(object);
+        box.getCenter(center);
+        object.position.sub(center);
+        box.getSize(size);
+        object.position.y += size.y * 0.02;
+      }
+
+      function makeMatte(object) {
+        object.traverse(function (child) {
+          if (!child.isMesh) return;
+          var mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach(function (mat) {
+            if (!mat) return;
+            if ('roughness' in mat) mat.roughness = 1;
+            if ('metalness' in mat) mat.metalness = 0;
+            if ('envMapIntensity' in mat) mat.envMapIntensity = 0;
+            if ('specularIntensity' in mat) mat.specularIntensity = 0;
+            if ('clearcoat' in mat) mat.clearcoat = 0;
+            if ('clearcoatRoughness' in mat) mat.clearcoatRoughness = 1;
+            // Remove env map influence if any
+            if ('envMap' in mat) mat.envMap = null;
+            mat.needsUpdate = true;
+          });
+        });
+      }
+
+      function loadModel() {
+        var data = window.BLAHAJ_GLB_DATA;
+        if (!data) {
+          showError('Model data not found (blahaj-glb-data.js did not load).');
+          return;
+        }
+        var loader = new THREE.GLTFLoader();
+        loader.load(data, function (gltf) {
+          var model = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+          if (!model) {
+            showError('Model loaded but no scene was found.');
+            return;
+          }
+          makeMatte(model);
+          frameObject(model);
+          root.add(model);
+        }, undefined, function (err) {
+          console.error(err);
+          showError('Could not load the 3D model.');
+        });
+      }
+
+      loadModel();
+
+      function onResize() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener('resize', onResize);
+
+      var clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        var delta = Math.min(clock.getDelta(), 0.05);
+        root.rotation.y += delta * 0.7 * spinSpeed;
+        scaleCurrent += (scaleTarget - scaleCurrent) * 0.18;
+        root.scale.setScalar(scaleCurrent);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>
