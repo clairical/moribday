@@ -76,7 +76,7 @@ const apps = [
   { id: 'browser-window', name: 'Safari', icon: 'assets/safari.png' },
   { id: 'mail-window', name: 'Mail', icon: 'assets/mail.png' },
   { id: 'notes-window', name: 'Notes', icon: 'assets/notes.png' },
-  { id: 'activity-window', name: 'Activity Monitor', icon: 'assets/activity.png?v=2' },
+  { id: 'activity-window', name: 'Activity Monitor', icon: 'assets/activity.png' },
   { id: 'photos-window', name: 'Preview', icon: 'assets/preview.png' },
   { id: 'quicktime-window', name: 'QuickTime Player', icon: 'assets/quicktime.png' },
   { id: 'chess-window', name: 'Chess', icon: 'assets/chess.png' },
