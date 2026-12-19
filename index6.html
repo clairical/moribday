@@ -2077,6 +2077,7 @@
     .ma-read h2{font-size:19px;margin:0 0 6px;}
     .ma-read .ma-fromfull{font-size:13px;color:#666;margin-bottom:14px;}
     .ma-read p{font-size:14px;line-height:1.5;white-space:pre-wrap;}
+    .ma-read p.paper{font-size:17px;line-height:1.14;letter-spacing:-.01em;margin:0;max-width:92%;}
     .ma-compose{background:#e8e8e8;flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;}
     .ma-compose input,.ma-compose textarea{width:100%;border:1px solid #c2c2c2;border-radius:6px;background:#fff;padding:10px;font-size:14px;box-sizing:border-box;}
     .ma-compose textarea{flex:1;resize:none;}
@@ -5242,6 +5243,7 @@ Mirte <3`, time: fmtTime(new Date(now - 12 * 60000)), unread: true },
           $('maSubject').textContent = current.subj;
           $('maFromFull').textContent = 'From: ' + current.from + ' <' + current.addr + '>  ·  ' + current.time;
           $('maBodyText').textContent = current.body;
+          $('maBodyText').classList.toggle('paper', current.from === 'Mirte');
         }
         function showCompose(to, subj) {
           mode = 'compose'; $('maListView').style.display = 'none'; $('maReadView').style.display = 'none'; $('maComposeView').style.display = '';
