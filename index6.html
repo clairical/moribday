@@ -2137,6 +2137,7 @@
     .ma-read h2{font-size:19px;margin:0 0 6px;}
     .ma-read .ma-fromfull{font-size:13px;color:#666;margin-bottom:14px;}
     .ma-read p{font-size:14px;line-height:1.5;white-space:pre-wrap;}
+    .ma-read p.paper{font-size:17px;line-height:1;letter-spacing:-.02em;margin:0;max-width:60%;}
     .ma-compose{background:#e8e8e8;flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;}
     .ma-compose input,.ma-compose textarea{width:100%;border:1px solid #c2c2c2;border-radius:6px;background:#fff;padding:10px;font-size:14px;box-sizing:border-box;}
     .ma-compose textarea{flex:1;resize:none;}
@@ -2483,15 +2484,6 @@
       </div>
     </div>
     <div class="sg-body">
-      <div class="sg-chat">
-        <div class="sg-pfp"><img src="./githubpfp.png" alt="Mori pfp"></div>
-        <div class="sg-bubble">
-          <div class="sg-name">Mori</div>
-          <div class="sg-text">hey did you see the new update??</div>
-          <div class="sg-meta">10:24</div>
-        </div>
-      </div>
-
       <div class="sg-chat">
         <div class="sg-pfp"><img src="./poes.png" alt="Poes pfp"></div>
         <div class="sg-bubble">
@@ -5332,12 +5324,19 @@
         if (!$('maList')) return;
         const now = Date.now();
         const mails = [
-          { from: 'Mirt', addr: 'mirt@example.com', subj: 'Happy birthday Mori!!', body: 'Wishing the best for ahead, have a great one!\n\n— Mirt', time: fmtTime(new Date(now - 12 * 60000)), unread: true },
-          { from: '† lucia scarlet 🩸', addr: 'lucia@example.com', subj: 'the blood moon is out tonight', body: 'Send the voice note when you get a chance. 🩸', time: fmtTime(new Date(now - 48 * 60000)), unread: true },
-          { from: 'f4mi', addr: 'f4mi@example.com', subj: 'Re: songs for the mix', body: 'Added mine. Let me know what you think!', time: fmtTime(new Date(now - 3 * 3600000)), unread: false },
-          { from: 'Kurays', addr: 'kurays@example.com', subj: 'brb eating cake', body: 'save me a slice 🍰', time: 'Yesterday', unread: false },
+          { from: 'Mirte', addr: 'mirte@catmail.sh', subj: 'Happy Birthday Mori!!!', body: `I hope you have an amazing day and I'm so proud of you for making it through another year seeing everything that happened lately. Things really haven't been easy for you, but you handled it really well and I'm proud of you for the way you've handled things.
+
+Someone very wise once told me you're in a new chapter of your life now and that means you get to be doing cool new things and I really do think things are going to improve. And there might be some big changes ahead and I know they're scary and intimidating but I also hope you're also excited for them.
+
+I hope you have a great day and I hope you have fun exploring this silly little thing we made for you. We all really love you lots and you truly deserve all of it.
+
+Wishing u all the love in the world,
+Mirte <3`, time: fmtTime(new Date(now - 12 * 60000)), unread: true },
+          { from: '† lucia scarlet 🩸', addr: 'lucia@catmail.sh', subj: 'the blood moon is out tonight', body: 'listen to the voice note when you get the chance 🩸', time: fmtTime(new Date(now - 48 * 60000)), unread: true },
+          { from: 'f4mi', addr: 'f4mi@catmail.sh', subj: 'Happy birthday Mori!!!', body: 'Sent u a voice note on Signal — happy birthday!! hope u have the best day 💗', time: fmtTime(new Date(now - 3 * 3600000)), unread: false },
+          { from: 'Kurays', addr: 'kurays@catmail.sh', subj: 'brb eating cake', body: 'save me a slice 🍰', time: 'Yesterday', unread: false },
           { from: 'Palantir', addr: 'no-reply@palantir.example', subj: 'Your data has been updated', body: 'This is not a scam. Definitely not. Please click nothing.', time: 'Yesterday', unread: true },
-          { from: 'NSG 650', addr: 'nsg@example.com', subj: 'Happy Birthday Mori!', body: 'Wishing the best for ahead have a great one!', time: 'Mon', unread: false }
+          { from: 'NSG 650', addr: 'nsg@catmail.sh', subj: 'Happy Birthday Mori!', body: 'Wishing the best for ahead have a great one!', time: 'Mon', unread: false }
         ];
         let mode = 'list', current = null;
         function toast(msg) { const t = $('maToast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(() => { t.style.opacity = '0'; }, 1700); }
@@ -5362,6 +5361,7 @@
           $('maSubject').textContent = current.subj;
           $('maFromFull').textContent = 'From: ' + current.from + ' <' + current.addr + '>  ·  ' + current.time;
           $('maBodyText').textContent = current.body;
+          $('maBodyText').classList.toggle('paper', current.from === 'Mirte');
         }
         function showCompose(to, subj) {
           mode = 'compose'; $('maListView').style.display = 'none'; $('maReadView').style.display = 'none'; $('maComposeView').style.display = '';
@@ -5376,7 +5376,7 @@
         $('maForward').addEventListener('click', () => showCompose('', 'Fwd: ' + current.subj));
         $('maSend').addEventListener('click', () => {
           const subj = $('maSubjInput').value.trim() || '(no subject)';
-          mails.unshift({ from: 'Mori', addr: 'mori@example.com', subj: subj, body: $('maText').value || '(no content)', time: fmtTime(new Date()), unread: false });
+          mails.unshift({ from: 'Mori', addr: 'mori@catmail.sh', subj: subj, body: $('maText').value || '(no content)', time: fmtTime(new Date()), unread: false });
           showList(); toast('Message sent');
         });
         $('maSearch').addEventListener('input', paintList);
@@ -5389,19 +5389,14 @@
         if (!$('msList')) return;
         const t = (mins) => fmtTime(new Date(Date.now() - mins * 60000));
         const chats = [
-          { name: 'Mori', avatar: './githubpfp.png', sms: false, number: '+1 (555) 010-2030', msgs: [
-            { me: false, text: 'hey did you see the new update??', time: t(22) },
-            { me: true, text: 'yeah it is so good :3', time: t(20) }
-          ] },
           { name: 'Mirt', avatar: './mirt.jpg', sms: false, number: '+1 (555) 011-4040', msgs: [
-            { me: false, text: 'Happy birthday Mori!! 🎉', time: t(64) },
-            { me: false, text: 'voice note incoming', time: t(63) }
+            { me: false, text: 'Happy Birthday Mori !!! 🎉🎉🥳🥳🥳', time: t(64) }
           ] },
           { name: '† lucia scarlet 🩸', avatar: './lusc.jpg', sms: true, number: '+1 (555) 015-5515', msgs: [
             { me: false, text: 'the moon is full tonight 🩸', time: t(190) }
           ] },
           { name: 'f4mi', avatar: './fami.jpg', sms: false, number: '+1 (555) 018-8080', msgs: [
-            { me: false, text: 'sent you the mix', time: t(420) }
+            { me: false, text: 'sent u a voice note on Signal 💗 happy birthday!!', time: t(420) }
           ] },
           { name: 'Kurays', avatar: './Kurays.jpg', sms: true, number: '+1 (555) 019-9090', msgs: [
             { me: false, text: 'save me a slice of cake 🍰', time: t(1600) }
@@ -5414,7 +5409,7 @@
           ] }
         ];
         let active = null;
-        const replies = ['haha exactly', 'wait really??', 'happy birthday again!! 🎂', 'sending it now', 'mrrp :3', 'okok'];
+        const replies = ['haha exactly', 'wait really??', 'happy birthday again!! 🎂', 'sending it now', 'mrrp :3', 'okok', 'try spam clicking ur name on the status bar'];
         function paintList() {
           const list = $('msList'); list.innerHTML = '';
           chats.forEach((c, i) => {
