@@ -5214,7 +5214,7 @@
         if (!$('maList')) return;
         const now = Date.now();
         const mails = [
-          { from: 'Mirte', addr: 'mirte@example.com', subj: 'Happy Birthday Mori!!!', body: `I hope you have an amazing day and I'm so proud of you for making it through another year seeing everything that happened lately. Things really haven't been easy for you, but you handled it really well and I'm proud of you for the way you've handled things.
+          { from: 'Mirte', addr: 'mirte@catmail.sh', subj: 'Happy Birthday Mori!!!', body: `I hope you have an amazing day and I'm so proud of you for making it through another year seeing everything that happened lately. Things really haven't been easy for you, but you handled it really well and I'm proud of you for the way you've handled things.
 
 Someone very wise once told me you're in a new chapter of your life now and that means you get to be doing cool new things and I really do think things are going to improve. And there might be some big changes ahead and I know they're scary and intimidating but I also hope you're also excited for them.
 
@@ -5222,11 +5222,11 @@ I hope you have a great day and I hope you have fun exploring this silly little 
 
 Wishing u all the love in the world,
 Mirte <3`, time: fmtTime(new Date(now - 12 * 60000)), unread: true },
-          { from: '† lucia scarlet 🩸', addr: 'lucia@example.com', subj: 'the blood moon is out tonight', body: 'Send the voice note when you get a chance. 🩸', time: fmtTime(new Date(now - 48 * 60000)), unread: true },
-          { from: 'f4mi', addr: 'f4mi@example.com', subj: 'Re: songs for the mix', body: 'Added mine. Let me know what you think!', time: fmtTime(new Date(now - 3 * 3600000)), unread: false },
-          { from: 'Kurays', addr: 'kurays@example.com', subj: 'brb eating cake', body: 'save me a slice 🍰', time: 'Yesterday', unread: false },
+          { from: '† lucia scarlet 🩸', addr: 'lucia@catmail.sh', subj: 'the blood moon is out tonight', body: 'Send the voice note when you get a chance. 🩸', time: fmtTime(new Date(now - 48 * 60000)), unread: true },
+          { from: 'f4mi', addr: 'f4mi@catmail.sh', subj: 'Happy birthday Mori!!!', body: 'Sent u a voice note on Signal — happy birthday!! hope u have the best day 💗', time: fmtTime(new Date(now - 3 * 3600000)), unread: false },
+          { from: 'Kurays', addr: 'kurays@catmail.sh', subj: 'brb eating cake', body: 'save me a slice 🍰', time: 'Yesterday', unread: false },
           { from: 'Palantir', addr: 'no-reply@palantir.example', subj: 'Your data has been updated', body: 'This is not a scam. Definitely not. Please click nothing.', time: 'Yesterday', unread: true },
-          { from: 'NSG 650', addr: 'nsg@example.com', subj: 'Happy Birthday Mori!', body: 'Wishing the best for ahead have a great one!', time: 'Mon', unread: false }
+          { from: 'NSG 650', addr: 'nsg@catmail.sh', subj: 'Happy Birthday Mori!', body: 'Wishing the best for ahead have a great one!', time: 'Mon', unread: false }
         ];
         let mode = 'list', current = null;
         function toast(msg) { const t = $('maToast'); t.textContent = msg; t.style.opacity = '1'; setTimeout(() => { t.style.opacity = '0'; }, 1700); }
@@ -5265,7 +5265,7 @@ Mirte <3`, time: fmtTime(new Date(now - 12 * 60000)), unread: true },
         $('maForward').addEventListener('click', () => showCompose('', 'Fwd: ' + current.subj));
         $('maSend').addEventListener('click', () => {
           const subj = $('maSubjInput').value.trim() || '(no subject)';
-          mails.unshift({ from: 'Mori', addr: 'mori@example.com', subj: subj, body: $('maText').value || '(no content)', time: fmtTime(new Date()), unread: false });
+          mails.unshift({ from: 'Mori', addr: 'mori@catmail.sh', subj: subj, body: $('maText').value || '(no content)', time: fmtTime(new Date()), unread: false });
           showList(); toast('Message sent');
         });
         $('maSearch').addEventListener('input', paintList);
@@ -5290,7 +5290,7 @@ Mirte <3`, time: fmtTime(new Date(now - 12 * 60000)), unread: true },
             { me: false, text: 'the moon is full tonight 🩸', time: t(190) }
           ] },
           { name: 'f4mi', avatar: './fami.jpg', sms: false, number: '+1 (555) 018-8080', msgs: [
-            { me: false, text: 'sent you the mix', time: t(420) }
+            { me: false, text: 'sent u a voice note on Signal 💗 happy birthday!!', time: t(420) }
           ] },
           { name: 'Kurays', avatar: './Kurays.jpg', sms: true, number: '+1 (555) 019-9090', msgs: [
             { me: false, text: 'save me a slice of cake 🍰', time: t(1600) }
