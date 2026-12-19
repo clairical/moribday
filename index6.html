@@ -1257,6 +1257,66 @@
     }
     @keyframes bootSpin { to { transform: rotate(360deg); } }
 
+    /* #c code #written by hand #no Claude fuck that shit!! */
+    #cPage {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      background: #d9d9d9;
+      color: #111;
+      font-family: Arial, Helvetica, sans-serif;
+      flex-direction: column;
+      font-size: 16px;
+    }
+    #cPage.open { display: flex; }
+
+      .kler-body { /* pervert */
+      flex: 1;
+      overflow: auto;
+      background:
+        repeating-linear-gradient(45deg, #000, #9e6e9e 10px, #843884 10px, #ac0909 20px);
+      padding: 14px;
+    }
+    .kler-page {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #d4cae3;
+      border: 24px ridge #b8b8b8;
+      box-shadow: 0 0 0 67px #733b82, -3px -12px 0 rgba(0,0,0,0.2);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 14px;
+    } 
+    .k-butt {
+      background: linear-gradient(to right, #fbfbfb00, #edfeffd7);
+      padding: 7px 10px;
+      font-family:'Lucida Console', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #444;
+      cursor: pointer;
+    }
+
+    .k-butt-grid {
+  display: grid;
+  grid-template-columns: 61.8%;
+  gap: 10px;
+  margin-top: 20px;
+        margin-left: auto;
+      margin-right: auto;
+            align-items: center;
+      justify-content: center;
+      text-align: center;
+}
+
+.k-game-text {
+  font-family:'Lucida Console', monospace;
+}
+
     /* Safari fake browser / tracking site */
     #safariOverlay {
       position: fixed;
@@ -2669,8 +2729,8 @@
     <div class="sf-top">
       <div class="sf-row">
         <button class="sf-btn" id="sfClose" type="button">Home</button>
-        <button class="sf-btn" type="button">◀</button>
-        <button class="sf-btn" type="button">▶</button>
+        <button id="buttonBack" class="sf-btn" type="button">◀</button>
+        <button id="buttonForward" class="sf-btn" type="button">▶</button>
         <div class="sf-url"><span class="lock">⚠ NOT SECURE</span>http://palantir-track-delivery.biz/package?id=PLTR-884920-MORI</div>
       </div>
     </div>
@@ -2699,6 +2759,32 @@
           © 2003-2026 Palantir Delivery Solutions International LLC™. All rights reserved.<br>
           This website is 100% real and trusted. If package is missing please wait 6-8 business years.
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- kler page -->
+  <div id="cPage" aria-hidden="true">
+    <div class="sf-top">
+      <div class="sf-row">
+        <button class="sf-btn" id="sfClose2" type="button">Home</button>
+        <button id="buttonBack2" class="sf-btn" type="button">◀</button>
+        <button id="buttonForward2" class="sf-btn" type="button">▶</button>
+        <div class="sf-url"><span class="lock">Secure :)</span>httpss://www.kler.nl</div>
+      </div>
+    </div>
+    <div class="kler-body">
+      <div class="kler-page">
+              <div class="container">
+            <div id="c_game-text" class="k-game-text">Text</div>
+            <div id="c_game-option-buttons" class="k-butt-grid">
+              <button class="k-butt">Option 1</button>
+              <button class="k-butt">Option 2</button>
+              <button class="k-butt">Option 3</button>
+              <button class="k-butt">Option 4</button>
+            </div>
+          </div>
+        </table>
       </div>
     </div>
   </div>
@@ -2929,6 +3015,7 @@
     </div>
 
   </div>
+  <script defer src="clerscript.js"></script>
   <script>
     // Fake boot screen -> fade in to homescreen
     (function () {
@@ -3890,14 +3977,13 @@
       }
 
       function buildRoute() {
-        const eu = ['Vienna, Austria','Prague, Czechia','Berlin, Germany','Warsaw, Poland','Budapest, Hungary','Zagreb, Croatia','Bratislava, Slovakia'];
         const serbian = ['Belgrade, Serbia','Novi Sad, Serbia','Niš, Serbia','Subotica, Serbia','Kragujevac, Serbia'];
         const bulgarian = ['Sofia, Bulgaria','Plovdiv, Bulgaria','Varna, Bulgaria','Burgas, Bulgaria','Ruse, Bulgaria'];
         const russian = ['Moscow, Russia','Saint Petersburg, Russia','Kazan, Russia','Yekaterinburg, Russia','Novosibirsk, Russia','Samara, Russia','Nizhny Novgorod, Russia','Rostov-on-Don, Russia'];
 
         const stops = [
           'Aaaaaa',
-          pick(eu),
+          'Dordrecht, Netherlands',
           pick(serbian),
           pick(bulgarian),
           'Чома',
@@ -3946,6 +4032,38 @@
       }
 
       icon.addEventListener('click', openSafari);
+      closeBtn.addEventListener('click', closeSafari);
+    })();
+
+        (function () {
+      const prev = document.getElementById('buttonBack');
+      const overlay = document.getElementById('cPage');
+      const next = document.getElementById('buttonForward2');
+      const closeBtn = document.getElementById('sfClose2');
+
+      function PreviousTab() {
+        document.getElementById('safariOverlay').classList.remove('open');
+        document.getElementById('safariOverlay').setAttribute('aria-hidden', 'true');
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+      function NextTab() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.getElementById('safariOverlay').classList.add('open');
+        document.getElementById('safariOverlay').setAttribute('aria-hidden', 'false');
+        const d = new Date();
+        updated.textContent = d.toLocaleString();
+        buildRoute();
+      }
+
+      function closeSafari() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+
+      prev.addEventListener('click', PreviousTab);
+      next.addEventListener('click', NextTab);
       closeBtn.addEventListener('click', closeSafari);
     })();
 
